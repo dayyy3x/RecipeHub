@@ -1,9 +1,27 @@
-@* Log in / Join links in the header. The account pages come in the auth feature. *@
-<ul class="navbar-nav">
-    <li class="nav-item">
-        <a class="nav-link text-dark" href="/account/login">Log in</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link text-dark" href="/account/register">Join the table</a>
-    </li>
-</ul>
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@* Header account area: Log in / Join for visitors, avatar + Log out for members. *@
+@if (SignInManager.IsSignedIn(User))
+{
+    var me = await UserManager.GetUserAsync(User);
+    <div class="rh-account">
+        <a href="/recipe/create" class="rh-btn rh-btn-primary rh-btn-sm"><span aria-hidden="true">+</span> Add recipe</a>
+        <a href="/profile/index" class="rh-avatar" title="My kitchen">
+            <span aria-hidden="true">@(me?.Initials ?? "?")</span>
+            <span class="visually-hidden">My kitchen (@me?.DisplayName)</span>
+        </a>
+        <form method="post" action="/account/logout" class="rh-inline-form">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="rh-link-btn">Log out</button>
+        </form>
+    </div>
+}
+else
+{
+    <div class="rh-account">
+        <a href="/account/login" class="rh-link-btn">Log in</a>
+        <a href="/account/register" class="rh-btn rh-btn-primary rh-btn-sm">Join the table</a>
+    </div>
+}

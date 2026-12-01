@@ -1,0 +1,57 @@
+@model RegisterVM
+@{
+    ViewData["Title"] = "Join RecipeHub";
+}
+
+<div class="rh-split">
+    <section class="rh-split-form" aria-labelledby="register-heading">
+        <p class="rh-eyebrow">Pull up a chair</p>
+        <h1 id="register-heading" class="rh-page-title">Join the table.</h1>
+        <p class="rh-lead">Create an account to share recipes and keep your favorites in one place.</p>
+
+        <form asp-action="Register" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="rh-alert rh-alert-error" role="alert"></div>
+
+            <div class="rh-field">
+                <label asp-for="DisplayName" class="rh-label"></label>
+                <input asp-for="DisplayName" class="rh-input" placeholder="e.g. Maya Chen" autocomplete="name" />
+                <span asp-validation-for="DisplayName" class="rh-error"></span>
+            </div>
+
+            <div class="rh-field">
+                <label asp-for="Email" class="rh-label"></label>
+                <input asp-for="Email" class="rh-input" placeholder="you@example.com" autocomplete="email" />
+                <span asp-validation-for="Email" class="rh-error"></span>
+            </div>
+
+            <div class="rh-field">
+                <label asp-for="Password" class="rh-label"></label>
+                <input asp-for="Password" class="rh-input" aria-describedby="password-help" autocomplete="new-password" />
+                <p id="password-help" class="rh-help">At least 8 characters, with an uppercase letter, a lowercase letter and a number.</p>
+                <span asp-validation-for="Password" class="rh-error"></span>
+            </div>
+
+            <div class="rh-field">
+                <label asp-for="ConfirmPassword" class="rh-label"></label>
+                <input asp-for="ConfirmPassword" class="rh-input" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmPassword" class="rh-error"></span>
+            </div>
+
+            <button type="submit" class="rh-btn rh-btn-primary rh-btn-block">Create my account</button>
+        </form>
+
+        <p class="rh-form-foot">Already a member? <a asp-action="Login">Log in</a></p>
+    </section>
+
+    <aside class="rh-split-photo" aria-hidden="true">
+        <img src="~/images/food/salad.jpg" alt="" />
+        <div class="rh-split-photo-text">
+            <p class="rh-photo-title">Cook it. Share it.</p>
+            <p>Your recipe could be someone's new weeknight favorite.</p>
+        </div>
+    </aside>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
