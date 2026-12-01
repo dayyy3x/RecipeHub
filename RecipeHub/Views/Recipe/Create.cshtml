@@ -1,0 +1,21 @@
+@model RecipeFormVM
+@{
+    ViewData["Title"] = "Share a recipe";
+}
+
+<nav class="rh-breadcrumb" aria-label="Breadcrumb">
+    <a href="/profile/index">My kitchen</a> <span aria-hidden="true">/</span> <span aria-current="page">Share a recipe</span>
+</nav>
+
+<section class="rh-page-head">
+    <p class="rh-eyebrow">Good food is better shared</p>
+    <h1 class="rh-page-title">Share your signature dish.</h1>
+    <p class="rh-lead">Your everyday favorite could become someone else's.</p>
+</section>
+
+<partial name="_RecipeForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/recipe-form.js" asp-append-version="true"></script>
+}

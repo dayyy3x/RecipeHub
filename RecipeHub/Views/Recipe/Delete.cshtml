@@ -1,0 +1,19 @@
+@model Recipe
+@using RecipeHub.Helpers
+@{
+    ViewData["Title"] = "Delete " + Model.Title;
+}
+
+<section class="rh-confirm" aria-labelledby="delete-heading">
+    <div class="rh-confirm-box">
+        <p class="rh-eyebrow rh-text-danger">This can't be undone</p>
+        <h1 id="delete-heading" class="rh-page-title">Delete "@Model.Title"?</h1>
+        <p class="rh-lead">The recipe, its ingredient list and everyone's saved copies will be removed.</p>
+        <div class="rh-confirm-actions">
+            <form asp-action="Delete" asp-route-id="@Model.RecipeId" method="post">
+                <button type="submit" class="rh-btn rh-btn-danger">@Icons.Get("trash") Yes, delete it</button>
+            </form>
+            <a href="/recipe/details/@Model.RecipeId" class="rh-btn rh-btn-secondary">No, keep it</a>
+        </div>
+    </div>
+</section>

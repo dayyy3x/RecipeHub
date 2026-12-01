@@ -1,0 +1,114 @@
+@model Recipe
+@using RecipeHub.Helpers
+@{
+    ViewData["Title"] = Model.Title;
+    var isOwner = ViewData["IsOwner"] as bool? ?? false;
+    var favoriteIds = ViewData["FavoriteIds"] as HashSet<int> ?? new HashSet<int>();
+    var isSaved = favoriteIds.Contains(Model.RecipeId);
+    var firstCategory = Model.RecipeCategories.Select(rc => rc.Category?.Name).FirstOrDefault();
+
+    // Each line of the instructions is one step. "Name: text" gives the step a heading.
+    var steps = Model.Instructions
+        .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Select(line =>
+        {
+            var colon = line.IndexOf(':');
+            return colon > 0 && colon < 40
+                ? (Heading: line.Substring(0, colon), Text: line.Substring(colon + 1).Trim())
+                : (Heading: "", Text: line);
+        })
+        .ToList();
+}
+
+<partial name="_StatusMessage" />
+
+<nav class="rh-breadcrumb" aria-label="Breadcrumb">
+    <a href="/recipe/index">Explore</a>
+    @if (firstCategory != null)
+    {
+        <span aria-hidden="true">/</span> <span>@firstCategory</span>
+    }
+    <span aria-hidden="true">/</span> <span aria-current="page">@Model.Title</span>
+</nav>
+
+<section class="rh-detail-hero">
+    <div class="rh-detail-copy">
+        <p class="rh-eyebrow">@string.Join(" · ", Model.RecipeCategories.Select(rc => rc.Category?.Name))</p>
+        <h1 class="rh-detail-title">@Model.Title</h1>
+        <p class="rh-byline">
+            <span class="rh-avatar rh-avatar-sm" aria-hidden="true">@(Model.User?.Initials)</span>
+            Shared by @Model.User?.DisplayName
+            <span class="rh-muted">· @Model.CreatedDate.ToString("MMM d, yyyy")</span>
+        </p>
+        <div class="rh-detail-actions">
+            <button type="button" class="rh-btn rh-btn-secondary rh-save-detail @(isSaved ? "is-saved" : "")"
+                    data-recipe-id="@Model.RecipeId" aria-pressed="@(isSaved ? "true" : "false")">
+                @Icons.Get("bookmark") <span class="rh-save-label">@(isSaved ? "Saved" : "Save recipe")</span>
+            </button>
+            @if (isOwner)
+            {
+                <a href="/recipe/edit/@Model.RecipeId" class="rh-btn rh-btn-secondary">@Icons.Get("pencil") Edit</a>
+                <a href="/recipe/delete/@Model.RecipeId" class="rh-btn rh-btn-danger rh-btn-icon" aria-label="Delete this recipe">@Icons.Get("trash")</a>
+            }
+        </div>
+    </div>
+    <div class="rh-detail-photo">
+        @if (string.IsNullOrWhiteSpace(Model.ImageUrl))
+        {
+            <div class="rh-card-noimage rh-detail-noimage">@Icons.Get("pot", 64)</div>
+        }
+        else
+        {
+            <img src="@Model.ImageUrl" alt="Photo of @Model.Title" />
+        }
+    </div>
+</section>
+
+<section class="rh-detail-summary">
+    <p class="rh-lead">@Model.Description</p>
+    <dl class="rh-stats">
+        <div><dt>Prep time</dt><dd>@Model.PrepTime min</dd></div>
+        <div><dt>Cook time</dt><dd>@Model.CookTime min</dd></div>
+        <div><dt>Servings</dt><dd>@Model.Servings people</dd></div>
+    </dl>
+</section>
+
+<div class="rh-detail-body">
+    <section class="rh-ingredients" aria-labelledby="ingredients-heading">
+        <div class="rh-ingredients-head">
+            <h2 id="ingredients-heading">Ingredients</h2>
+            <span class="rh-badge">@Model.Servings servings</span>
+        </div>
+        <ul>
+            @foreach (var ri in Model.RecipeIngredients.OrderBy(ri => ri.Ingredient?.Name))
+            {
+                var id = "ing-" + ri.IngredientId;
+                <li>
+                    <input type="checkbox" id="@id" />
+                    <label for="@id">
+                        @ri.Quantity.ToString("0.##") @ri.Ingredient?.Unit @ri.Ingredient?.Name@(string.IsNullOrEmpty(ri.Notes) ? "" : ", " + ri.Notes)
+                    </label>
+                </li>
+            }
+        </ul>
+    </section>
+
+    <section class="rh-steps" aria-labelledby="steps-heading">
+        <h2 id="steps-heading">Let's make it.</h2>
+        <ol>
+            @for (var i = 0; i < steps.Count; i++)
+            {
+                <li>
+                    <span class="rh-step-num" aria-hidden="true">@((i + 1).ToString("00"))</span>
+                    <div>
+                        @if (!string.IsNullOrEmpty(steps[i].Heading))
+                        {
+                            <h3>@steps[i].Heading</h3>
+                        }
+                        <p>@steps[i].Text</p>
+                    </div>
+                </li>
+            }
+        </ol>
+    </section>
+</div>

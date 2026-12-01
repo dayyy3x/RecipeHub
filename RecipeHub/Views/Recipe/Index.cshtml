@@ -1,0 +1,17 @@
+@model ICollection<Recipe>
+@{
+    ViewData["Title"] = "All recipes";
+}
+
+<partial name="_StatusMessage" />
+
+<section class="rh-page-head" aria-labelledby="recipes-heading">
+    <p class="rh-eyebrow">Fresh from the community</p>
+    <div class="rh-head-row">
+        <h1 id="recipes-heading" class="rh-page-title">Every recipe.</h1>
+        <p class="rh-count">@Model.Count recipes</p>
+    </div>
+    <p class="rh-lead">Everything our home cooks have shared, newest first.</p>
+</section>
+
+<partial name="_RecipeGrid" model="Model" />

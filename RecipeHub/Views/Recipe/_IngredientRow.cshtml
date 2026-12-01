@@ -1,0 +1,46 @@
+@model IngredientRowPartialVM
+@using RecipeHub.Helpers
+@{
+    // Field names follow MVC's list binding: Ingredients[0].IngredientId, Ingredients[0].Quantity ...
+    var prefix = "Ingredients[" + Model.Index + "]";
+    var idPrefix = "Ingredients_" + Model.Index + "__";
+    var selected = Model.AllIngredients.FirstOrDefault(i => i.IngredientId == Model.Row.IngredientId);
+
+    // Server-side errors for this row (empty for the template row).
+    string? ErrorFor(string field) =>
+        ViewContext.ViewData.ModelState.TryGetValue(prefix + "." + field, out var entry) && entry.Errors.Count > 0
+            ? entry.Errors[0].ErrorMessage : null;
+    var ingredientError = ErrorFor("IngredientId");
+    var quantityError = ErrorFor("Quantity");
+}
+
+<div class="rh-ingredient-row" data-row>
+    <div class="rh-field">
+        <label class="rh-label rh-label-sm" for="@(idPrefix)IngredientId">Ingredient <span aria-hidden="true">*</span></label>
+        <select class="rh-input" id="@(idPrefix)IngredientId" name="@(prefix).IngredientId" data-field="IngredientId"
+                aria-invalid="@(ingredientError != null ? "true" : "false")">
+            <option value="0" data-unit="">Choose an ingredient…</option>
+            @foreach (var ing in Model.AllIngredients)
+            {
+                <option value="@ing.IngredientId" data-unit="@ing.Unit" selected="@(ing.IngredientId == Model.Row.IngredientId)">@ing.Name</option>
+            }
+        </select>
+        @if (ingredientError != null) { <span class="rh-error">@ingredientError</span> }
+    </div>
+    <div class="rh-field">
+        <label class="rh-label rh-label-sm" for="@(idPrefix)Quantity">Qty <span aria-hidden="true">*</span></label>
+        <input class="rh-input" type="number" step="0.01" min="0.01" id="@(idPrefix)Quantity" name="@(prefix).Quantity" data-field="Quantity"
+               value="@(Model.Row.Quantity > 0 ? Model.Row.Quantity.ToString("0.##") : "")" placeholder="Qty"
+               aria-invalid="@(quantityError != null ? "true" : "false")" />
+        @if (quantityError != null) { <span class="rh-error">@quantityError</span> }
+    </div>
+    <div class="rh-field">
+        <span class="rh-label rh-label-sm">Unit</span>
+        <span class="rh-unit" data-unit-label>@(selected?.Unit ?? "—")</span>
+    </div>
+    <div class="rh-field">
+        <label class="rh-label rh-label-sm" for="@(idPrefix)Notes">Notes</label>
+        <input class="rh-input" id="@(idPrefix)Notes" name="@(prefix).Notes" data-field="Notes" value="@Model.Row.Notes" placeholder="e.g. chopped" maxlength="100" />
+    </div>
+    <button type="button" class="rh-btn-icon-plain" data-remove-row aria-label="Remove this ingredient">@Icons.Get("x")</button>
+</div>

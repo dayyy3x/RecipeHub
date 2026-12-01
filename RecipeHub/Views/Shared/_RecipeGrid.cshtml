@@ -1,0 +1,20 @@
+@model IEnumerable<Recipe>
+
+@* A grid of recipe cards. Used by the recipe list, the profile tabs and search results. *@
+@if (!Model.Any())
+{
+    <div class="rh-empty-inline">
+        <p class="rh-empty-title">No recipes found.</p>
+        <p class="rh-lead">Try a different search, or browse everything on the Explore page.</p>
+        <a href="/recipe/index" class="rh-btn rh-btn-secondary">See all recipes</a>
+    </div>
+}
+else
+{
+    <div class="rh-grid">
+        @foreach (var recipe in Model)
+        {
+            <partial name="_RecipeCard" model="recipe" />
+        }
+    </div>
+}

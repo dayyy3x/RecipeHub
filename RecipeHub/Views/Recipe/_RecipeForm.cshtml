@@ -1,0 +1,103 @@
+@model RecipeFormVM
+@using RecipeHub.Helpers
+@{
+    var isEdit = Model.RecipeId > 0;
+}
+
+@* Shared by Create and Edit. recipe-form.js adds and removes ingredient rows. *@
+<form method="post" class="rh-form-layout" id="recipe-form" novalidate>
+    <div class="rh-form-main">
+        <div asp-validation-summary="ModelOnly" class="rh-alert rh-alert-error" role="alert"></div>
+
+        <section class="rh-form-section" aria-labelledby="sec-essentials">
+            <h2 id="sec-essentials" class="rh-section-title"><span class="rh-section-num">01</span> The essentials</h2>
+
+            <div class="rh-field">
+                <label asp-for="Title" class="rh-label"><span>Recipe title</span> <span aria-hidden="true">*</span></label>
+                <input asp-for="Title" class="rh-input" placeholder="e.g. Basil pesto pasta" />
+                <span asp-validation-for="Title" class="rh-error"></span>
+            </div>
+            <div class="rh-field">
+                <label asp-for="Description" class="rh-label"><span>Description</span> <span aria-hidden="true">*</span></label>
+                <textarea asp-for="Description" class="rh-input" rows="3" placeholder="Tell us what makes this recipe special…"></textarea>
+                <span asp-validation-for="Description" class="rh-error"></span>
+            </div>
+            <div class="rh-field">
+                <label asp-for="ImageUrl" class="rh-label"></label>
+                <input asp-for="ImageUrl" class="rh-input" placeholder="https://example.com/your-dish.jpg" />
+                <span asp-validation-for="ImageUrl" class="rh-error"></span>
+            </div>
+            <div class="rh-row-3">
+                <div class="rh-field">
+                    <label asp-for="PrepTime" class="rh-label"></label>
+                    <input asp-for="PrepTime" class="rh-input" min="0" max="600" />
+                    <span asp-validation-for="PrepTime" class="rh-error"></span>
+                </div>
+                <div class="rh-field">
+                    <label asp-for="CookTime" class="rh-label"></label>
+                    <input asp-for="CookTime" class="rh-input" min="0" max="600" />
+                    <span asp-validation-for="CookTime" class="rh-error"></span>
+                </div>
+                <div class="rh-field">
+                    <label asp-for="Servings" class="rh-label"></label>
+                    <input asp-for="Servings" class="rh-input" min="1" max="50" />
+                    <span asp-validation-for="Servings" class="rh-error"></span>
+                </div>
+            </div>
+            <fieldset class="rh-field">
+                <legend class="rh-label">Categories <span aria-hidden="true">*</span></legend>
+                <div class="rh-checks">
+                    @foreach (var c in Model.AllCategories)
+                    {
+                        <label class="rh-check">
+                            <input type="checkbox" name="CategoryIds" value="@c.CategoryId" checked="@Model.CategoryIds.Contains(c.CategoryId)" />
+                            @c.Name
+                        </label>
+                    }
+                </div>
+                <span asp-validation-for="CategoryIds" class="rh-error"></span>
+            </fieldset>
+        </section>
+
+        <section class="rh-form-section" aria-labelledby="sec-ingredients">
+            <h2 id="sec-ingredients" class="rh-section-title"><span class="rh-section-num">02</span> What goes in</h2>
+            <span asp-validation-for="Ingredients" class="rh-error"></span>
+            <div id="ingredient-rows">
+                @for (var i = 0; i < Model.Ingredients.Count; i++)
+                {
+                    <partial name="_IngredientRow" model="new IngredientRowPartialVM { Index = i.ToString(), Row = Model.Ingredients[i], AllIngredients = Model.AllIngredients }" />
+                }
+            </div>
+            <p id="ingredient-status" class="rh-help" role="status" aria-live="polite"></p>
+            <button type="button" class="rh-text-link" id="add-ingredient">@Icons.Get("plus") Add ingredient</button>
+
+            @* Hidden copy of an empty row. recipe-form.js clones it and swaps __index__ for the next number. *@
+            @{
+                var templateRow = new IngredientRowPartialVM { Index = "__index__", AllIngredients = Model.AllIngredients };
+            }
+            <template id="ingredient-row-template">
+                <partial name="_IngredientRow" model="templateRow" />
+            </template>
+        </section>
+
+        <section class="rh-form-section" aria-labelledby="sec-steps">
+            <h2 id="sec-steps" class="rh-section-title"><span class="rh-section-num">03</span> How it comes together</h2>
+            <div class="rh-field">
+                <label asp-for="Instructions" class="rh-label"><span>Step-by-step instructions</span> <span aria-hidden="true">*</span></label>
+                <textarea asp-for="Instructions" class="rh-input" rows="6" aria-describedby="steps-help"
+                          placeholder="Cook the pasta: Bring a large pot of salted water to a boil.&#10;Make the pesto: ..."></textarea>
+                <p id="steps-help" class="rh-help">Use a new line for each step. Start a line with "Name:" to give the step a heading.</p>
+                <span asp-validation-for="Instructions" class="rh-error"></span>
+            </div>
+        </section>
+    </div>
+
+    <aside class="rh-form-side">
+        <p class="rh-eyebrow">Your recipe, their next favorite</p>
+        <p class="rh-side-title">@(isEdit ? "Ready to update?" : "Ready for the table?")</p>
+        <p class="rh-help">Add the essentials, ingredients and clear instructions. Your recipe will be visible to the community.</p>
+        <button type="submit" class="rh-btn rh-btn-primary rh-btn-block" id="recipe-submit">@Icons.Get("check") @(isEdit ? "Save changes" : "Publish recipe")</button>
+        <a href="@(isEdit ? "/recipe/details/" + Model.RecipeId : "/recipe/index")" class="rh-btn rh-btn-secondary rh-btn-block">Cancel</a>
+        <p class="rh-help">* Required fields</p>
+    </aside>
+</form>
