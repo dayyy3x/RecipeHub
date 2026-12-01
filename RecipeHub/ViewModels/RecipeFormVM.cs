@@ -31,11 +31,22 @@ public class RecipeFormVM
     [Display(Name = "Step-by-step instructions")]
     public string Instructions { get; set; } = string.Empty;
 
-    /// <summary>Optional link to a photo.</summary>
+    /// <summary>
+    /// Optional photo link: a full web address, or a path on this site such as
+    /// /images/food/pasta.jpg or an uploaded /uploads/recipes/... file.
+    /// </summary>
     [StringLength(300)]
-    [Url(ErrorMessage = "Enter a full link that starts with http:// or https://")]
-    [Display(Name = "Recipe photo URL (optional)")]
+    [RegularExpression(@"^(https?://\S+|/\S+)$", ErrorMessage = "Enter a full link that starts with http:// or https://")]
+    [Display(Name = "Or paste a photo link")]
     public string? ImageUrl { get; set; }
+
+    /// <summary>An optional photo uploaded from the user's device. It replaces the link when both are given.</summary>
+    [Display(Name = "Upload a photo (optional)")]
+    public IFormFile? Photo { get; set; }
+
+    /// <summary>On the edit form: true when the user wants to take the current photo off the recipe.</summary>
+    [Display(Name = "Remove the current photo")]
+    public bool RemovePhoto { get; set; }
 
     /// <summary>Preparation time in minutes.</summary>
     [Range(0, 600, ErrorMessage = "Use a time from 0 to 600 minutes.")]

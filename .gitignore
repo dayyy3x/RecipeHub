@@ -482,3 +482,6 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+
+# Photos users upload while running the app
+RecipeHub/wwwroot/uploads/

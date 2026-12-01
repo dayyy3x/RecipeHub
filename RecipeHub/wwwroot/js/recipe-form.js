@@ -130,8 +130,45 @@
         }
     });
 
+    // ---- Photo upload preview ----
+    const photoInput = document.getElementById("Photo");
+    const preview = document.getElementById("photo-preview");
+    const previewImg = document.getElementById("photo-preview-img");
+    const previewLabel = document.getElementById("photo-preview-label");
+    const photoStatus = document.getElementById("photo-status");
+    const MAX_BYTES = 5 * 1024 * 1024;
+    const ALLOWED = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+
+    /**
+     * Checks the chosen file in the browser and shows it in the preview box.
+     * The server checks the file again when the form is sent.
+     * @returns {boolean} True when there is no file or the file is an allowed image under 5 MB.
+     */
+    function checkPhoto() {
+        const file = photoInput && photoInput.files[0];
+        if (!file) {
+            return true;
+        }
+        if (!ALLOWED.includes(file.type) || file.size > MAX_BYTES) {
+            photoStatus.textContent = file.size > MAX_BYTES ? "That photo is too big. Please use one under 5 MB." : "Please choose a JPG, PNG, WEBP or GIF image.";
+            photoInput.setAttribute("aria-invalid", "true");
+            return false;
+        }
+        photoInput.setAttribute("aria-invalid", "false");
+        // Show the picked file right away without uploading it yet.
+        previewImg.src = URL.createObjectURL(file);
+        previewLabel.textContent = "New photo: " + file.name;
+        preview.hidden = false;
+        photoStatus.textContent = "Photo selected: " + file.name;
+        return true;
+    }
+
+    if (photoInput) {
+        photoInput.addEventListener("change", checkPhoto);
+    }
+
     form.addEventListener("submit", function (event) {
-        if (!rowsAreValid()) {
+        if (!rowsAreValid() || !checkPhoto()) {
             event.preventDefault();
             return;
         }
