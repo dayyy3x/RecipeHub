@@ -1,43 +1,58 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Antiforgery
+@inject IAntiforgery Antiforgery
+@{
+    // Highlights the current section in the main navigation.
+    var path = Context.Request.Path.Value?.ToLower() ?? "/";
+    string Active(params string[] prefixes) => prefixes.Any(p => path == p || path.StartsWith(p + "/")) ? "is-active" : "";
+    var token = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - RecipeHub</title>
+    <meta name="request-verification-token" content="@token" />
+    <title>@ViewData["Title"] · RecipeHub</title>
+    <link rel="icon" type="image/svg+xml" href="~/images/brand/recipehub-mark.svg" />
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">RecipeHub</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
-                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                    </ul>
-                    <partial name="_LoginPartial" />
-                </div>
-            </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
+    <a class="rh-skip" href="#main">Skip to content</a>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - RecipeHub
+    <header class="rh-header">
+        <a class="rh-brand" href="/" aria-label="RecipeHub home">
+            <img src="~/images/brand/recipehub-mark.svg" alt="" width="34" height="34" />
+            <span>RecipeHub<span class="rh-brand-dot" aria-hidden="true">.</span></span>
+        </a>
+
+        <button class="rh-menu-btn" type="button" aria-expanded="false" aria-controls="rh-nav" data-menu-toggle>
+            @Icons.Get("menu", 22) <span class="visually-hidden">Menu</span>
+        </button>
+
+        <div class="rh-nav-wrap" id="rh-nav">
+            <nav class="rh-nav" aria-label="Main">
+                <a href="/recipe/index" class="@Active("/", "/home", "/recipe/index", "/recipe/search", "/recipe/details")">Explore</a>
+                <a href="/profile/index" class="@Active("/profile")">My kitchen</a>
+                <a href="/recipe/create" class="@Active("/recipe/create")">Share a recipe</a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a href="/admin/recipe/index" class="@Active("/admin")">Admin</a>
+                }
+            </nav>
+            <partial name="_LoginPartial" />
         </div>
+    </header>
+
+    <main id="main" class="rh-main" tabindex="-1">
+        @RenderBody()
+    </main>
+
+    <footer class="rh-footer">
+        <span>RecipeHub · Made to be shared.</span>
+        <span>A community of home cooks</span>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

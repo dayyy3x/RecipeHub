@@ -1,21 +1,46 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using RecipeHub.Models;
+using RecipeHub.Services;
 using System.Diagnostics;
 
 namespace RecipeHub.Controllers;
 
 /// <summary>
-/// The home page and the error page.
+/// The home page (featured and recently added recipes) and the error page.
 /// </summary>
 public class HomeController : Controller
 {
+    private readonly IRecipeRepository _recipeRepo;
+    private readonly UserManager<ApplicationUser> _userManager;
+
     /// <summary>
-    /// Shows the home page.
+    /// Creates the controller.
     /// </summary>
-    /// <returns>The home view.</returns>
-    public IActionResult Index()
+    /// <param name="recipeRepo">Recipe data access.</param>
+    /// <param name="userManager">Identity's user manager, used to look up the user's favorites.</param>
+    public HomeController(IRecipeRepository recipeRepo, UserManager<ApplicationUser> userManager)
     {
-        return View();
+        _recipeRepo = recipeRepo;
+        _userManager = userManager;
+    }
+
+    /// <summary>
+    /// Shows the home page: a featured recipe in the hero and the newest recipes below it.
+    /// </summary>
+    /// <returns>The home view with the recipes, newest first.</returns>
+    public async Task<IActionResult> Index()
+    {
+        var recipes = await _recipeRepo.ReadAllAsync();
+
+        // Featured = the most-saved recipe that has a photo (no hero if none has one).
+        ViewData["Featured"] = recipes
+            .Where(r => !string.IsNullOrWhiteSpace(r.ImageUrl))
+            .OrderByDescending(r => r.Favorites.Count)
+            .ThenByDescending(r => r.CreatedDate)
+            .FirstOrDefault();
+        ViewData["FavoriteIds"] = await _recipeRepo.ReadFavoriteIdsAsync(_userManager.GetUserId(User));
+        return View(recipes);
     }
 
     /// <summary>
