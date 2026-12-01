@@ -1,0 +1,23 @@
+@model RecipeFormVM
+@{
+    ViewData["Title"] = "Edit " + Model.Title;
+}
+
+<nav class="rh-breadcrumb" aria-label="Breadcrumb">
+    <a href="/profile/index">My kitchen</a> <span aria-hidden="true">/</span>
+    <a href="/recipe/details/@Model.RecipeId">@Model.Title</a> <span aria-hidden="true">/</span>
+    <span aria-current="page">Edit</span>
+</nav>
+
+<section class="rh-page-head">
+    <p class="rh-eyebrow">Fine-tune your recipe</p>
+    <h1 class="rh-page-title">Edit @Model.Title.</h1>
+    <p class="rh-lead">Changes show up for everyone as soon as you save.</p>
+</section>
+
+<partial name="_RecipeForm" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/recipe-form.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,41 @@
+@model Recipe
+@using RecipeHub.Helpers
+@{
+    // ViewData["FavoriteIds"] holds the recipes the current user has saved.
+    var favoriteIds = ViewData["FavoriteIds"] as HashSet<int> ?? new HashSet<int>();
+    var isSaved = favoriteIds.Contains(Model.RecipeId);
+    var showOwnerActions = ViewData["OwnerActions"] as bool? ?? false;
+    var categories = string.Join(" · ", Model.RecipeCategories.Select(rc => rc.Category?.Name));
+}
+
+<article class="rh-card">
+    <div class="rh-card-media">
+        <a href="/recipe/details/@Model.RecipeId" tabindex="-1" aria-hidden="true">
+            @if (string.IsNullOrWhiteSpace(Model.ImageUrl))
+            {
+                <div class="rh-card-noimage">@Icons.Get("pot", 40)</div>
+            }
+            else
+            {
+                <img src="@Model.ImageUrl" alt="" loading="lazy" />
+            }
+        </a>
+        <button type="button" class="rh-save @(isSaved ? "is-saved" : "")" data-recipe-id="@Model.RecipeId"
+                aria-pressed="@(isSaved ? "true" : "false")" aria-label="Save @Model.Title to favorites">
+            @Icons.Get("bookmark", 18)
+        </button>
+    </div>
+    <p class="rh-eyebrow rh-card-eyebrow">@categories</p>
+    <h3 class="rh-card-title"><a href="/recipe/details/@Model.RecipeId">@Model.Title</a></h3>
+    <p class="rh-card-meta">
+        <span>@Icons.Get("clock", 14) @Model.TotalTime min</span>
+        <span>by @Model.User?.DisplayName</span>
+    </p>
+    @if (showOwnerActions)
+    {
+        <div class="rh-card-actions">
+            <a href="/recipe/edit/@Model.RecipeId" class="rh-text-link">@Icons.Get("pencil", 16) Edit recipe</a>
+            <a href="/recipe/delete/@Model.RecipeId" class="rh-text-link rh-text-danger">@Icons.Get("trash", 16) Delete</a>
+        </div>
+    }
+</article>
