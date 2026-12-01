@@ -1,0 +1,107 @@
+@model ProfileVM
+@using RecipeHub.Helpers
+@{
+    ViewData["Title"] = "My kitchen";
+    var firstName = Model.User.DisplayName.Split(' ')[0];
+    var recipesActive = Model.ActiveTab == "recipes";
+}
+
+<partial name="_StatusMessage" />
+
+<section class="rh-profile-head">
+    <div class="rh-avatar rh-avatar-lg" aria-hidden="true">@Model.User.Initials</div>
+    <div class="rh-profile-copy">
+        <p class="rh-eyebrow">Your little corner of RecipeHub</p>
+        <h1 class="rh-page-title">@(firstName)'s kitchen.</h1>
+        <p class="rh-lead">@(Model.User.Bio ?? "Home cook. Always sharing.")</p>
+    </div>
+    <a href="/recipe/create" class="rh-btn rh-btn-primary">@Icons.Get("plus") Share a recipe</a>
+</section>
+
+@* Tabs follow the ARIA tabs pattern; the links still work without JavaScript. *@
+<div class="rh-tabs" role="tablist" aria-label="My recipes and favorites">
+    <a href="?tab=recipes" id="tab-recipes" class="rh-tab @(recipesActive ? "is-active" : "")" role="tab"
+       aria-selected="@(recipesActive ? "true" : "false")" aria-controls="panel-recipes" data-tab="recipes">
+        My Recipes <span class="rh-tab-count">@Model.MyRecipes.Count</span>
+    </a>
+    <a href="?tab=favorites" id="tab-favorites" class="rh-tab @(!recipesActive ? "is-active" : "")" role="tab"
+       aria-selected="@(!recipesActive ? "true" : "false")" aria-controls="panel-favorites" data-tab="favorites">
+        My Favorites <span class="rh-tab-count">@Model.MyFavorites.Count</span>
+    </a>
+</div>
+
+<section id="panel-recipes" role="tabpanel" aria-labelledby="tab-recipes" hidden="@(!recipesActive)">
+    <p class="rh-help">The recipes you've shared with the community.</p>
+    @if (Model.MyRecipes.Count == 0)
+    {
+        <div class="rh-empty-inline">
+            <p class="rh-empty-title">You haven't shared a recipe yet.</p>
+            <a href="/recipe/create" class="rh-btn rh-btn-primary">Share your first recipe</a>
+        </div>
+    }
+    else
+    {
+        <div class="rh-grid rh-grid-2">
+            @foreach (var recipe in Model.MyRecipes)
+            {
+                <partial name="_RecipeCard" model="recipe" view-data='new ViewDataDictionary(ViewData) { ["OwnerActions"] = true }' />
+            }
+        </div>
+    }
+</section>
+
+<section id="panel-favorites" role="tabpanel" aria-labelledby="tab-favorites" hidden="@recipesActive">
+    <p class="rh-help">Recipes you've saved to cook later.</p>
+    @if (Model.MyFavorites.Count == 0)
+    {
+        <div class="rh-empty-inline">
+            <p class="rh-empty-title">Nothing saved yet.</p>
+            <p class="rh-lead">Tap the bookmark on any recipe to keep it here.</p>
+            <a href="/recipe/index" class="rh-btn rh-btn-secondary">Explore recipes</a>
+        </div>
+    }
+    else
+    {
+        <div class="rh-grid rh-grid-2">
+            @foreach (var recipe in Model.MyFavorites)
+            {
+                <partial name="_RecipeCard" model="recipe" />
+            }
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        // Switches profile tabs without reloading. Arrow keys move between tabs (ARIA tabs pattern).
+        (function () {
+            const tabs = Array.from(document.querySelectorAll("[data-tab]"));
+
+            /**
+             * Shows one tab's panel and hides the other.
+             * @@param {HTMLElement} tab - The tab to activate.
+             */
+            function activate(tab) {
+                tabs.forEach(function (t) {
+                    const on = t === tab;
+                    t.classList.toggle("is-active", on);
+                    t.setAttribute("aria-selected", on ? "true" : "false");
+                    t.tabIndex = on ? 0 : -1;
+                    document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+                });
+                tab.focus();
+                history.replaceState(null, "", "?tab=" + tab.dataset.tab);
+            }
+
+            tabs.forEach(function (tab, i) {
+                tab.addEventListener("click", function (e) { e.preventDefault(); activate(tab); });
+                tab.addEventListener("keydown", function (e) {
+                    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+                        e.preventDefault();
+                        activate(tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]);
+                    }
+                });
+            });
+        })();
+    </script>
+}
