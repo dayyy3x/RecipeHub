@@ -58,6 +58,7 @@ builder.Services.AddAntiforgery(options => options.HeaderName = "RequestVerifica
 builder.Services.AddScoped<IRecipeRepository, DbRecipeRepository>();
 builder.Services.AddScoped<IIngredientRepository, DbIngredientRepository>();
 builder.Services.AddScoped<ICategoryRepository, DbCategoryRepository>();
+builder.Services.AddScoped<IFavoriteRepository, DbFavoriteRepository>();
 
 builder.Services.AddControllersWithViews();
 
