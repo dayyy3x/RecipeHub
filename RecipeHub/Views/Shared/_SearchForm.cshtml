@@ -1,0 +1,39 @@
+@model SearchVM
+@* The search bar, category chips and filter dropdowns. search.js makes it live;
+   without JavaScript it still works as a normal GET form. *@
+
+<form class="rh-search" action="/recipe/search" method="get" role="search" data-search-form>
+    <div class="rh-search-bar">
+        <label for="search-term" class="visually-hidden">Search recipes</label>
+        <span class="rh-search-icon">@Icons.Get("search")</span>
+        <input id="search-term" name="term" type="search" class="rh-input rh-search-input" value="@Model.Term"
+               placeholder="Search recipes, find a new favorite…" autocomplete="off" />
+        <button type="submit" class="rh-btn rh-btn-primary">Search</button>
+    </div>
+    <div class="rh-filters">
+        <div class="rh-chips" role="group" aria-label="Quick category filters">
+            <button type="button" class="rh-chip @(Model.CategoryId == 0 ? "is-selected" : "")" data-chip="0" aria-pressed="@(Model.CategoryId == 0 ? "true" : "false")">All recipes</button>
+            @foreach (var c in Model.Categories.Where(c => c.Name is "Breakfast" or "Lunch" or "Dinner"))
+            {
+                <button type="button" class="rh-chip @(Model.CategoryId == c.CategoryId ? "is-selected" : "")" data-chip="@c.CategoryId"
+                        aria-pressed="@(Model.CategoryId == c.CategoryId ? "true" : "false")">@c.Name</button>
+            }
+        </div>
+        <label for="search-category" class="rh-filter-label">Category</label>
+        <select id="search-category" name="category" class="rh-input rh-filter-select">
+            <option value="0">All categories</option>
+            @foreach (var c in Model.Categories)
+            {
+                <option value="@c.CategoryId" selected="@(c.CategoryId == Model.CategoryId)">@c.Name</option>
+            }
+        </select>
+        <label for="search-ingredient" class="rh-filter-label">Ingredient</label>
+        <select id="search-ingredient" name="ingredient" class="rh-input rh-filter-select">
+            <option value="0">Any ingredient</option>
+            @foreach (var i in Model.Ingredients)
+            {
+                <option value="@i.IngredientId" selected="@(i.IngredientId == Model.IngredientId)">@i.Name</option>
+            }
+        </select>
+    </div>
+</form>

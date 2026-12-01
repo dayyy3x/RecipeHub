@@ -1,0 +1,19 @@
+@model SearchVM
+@{
+    ViewData["Title"] = string.IsNullOrWhiteSpace(Model.Term) ? "Search recipes" : "Results for " + Model.Term;
+}
+
+<section class="rh-page-head">
+    <p class="rh-eyebrow">Find your next favorite</p>
+    <h1 class="rh-page-title">Search recipes.</h1>
+</section>
+
+<partial name="_SearchForm" model="Model" />
+
+<section id="search-results" class="rh-results" aria-live="polite" aria-labelledby="results-heading">
+    <partial name="/Views/Search/_SearchResults.cshtml" model="Model" />
+</section>
+
+@section Scripts {
+    <script src="~/js/search.js" asp-append-version="true"></script>
+}

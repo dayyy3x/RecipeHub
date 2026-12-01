@@ -1,0 +1,8 @@
+@model SearchVM
+@* The part of the page search.js replaces: the result count and the grid. *@
+
+<div class="rh-head-row">
+    <h2 class="rh-section-title" id="results-heading">@(Model.HasFilters ? "Search results" : "Fresh from the community")</h2>
+    <p class="rh-count" data-result-count>@Model.Results.Count @(Model.Results.Count == 1 ? "recipe" : "recipes")</p>
+</div>
+<partial name="_RecipeGrid" model="Model.Results" />

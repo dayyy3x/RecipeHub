@@ -1,4 +1,4 @@
-﻿@model ICollection<Recipe>
+﻿@model SearchVM
 @{
     ViewData["Title"] = "Recipes worth coming together for";
     var featured = ViewData["Featured"] as Recipe;
@@ -11,7 +11,7 @@
         <p class="rh-eyebrow">Recipes worth coming together for</p>
         <h1 id="hero-heading" class="rh-hero-title">Make it.<br />Share it.<br />Love it.</h1>
         <p class="rh-lead">Big flavors. Simple ingredients. A little inspiration for your next great meal.</p>
-        <a href="/recipe/index" class="rh-btn rh-btn-primary">Find your next recipe @Icons.Get("arrow-up-right", 16)</a>
+        <a href="#search-term" class="rh-btn rh-btn-primary">Find your next recipe @Icons.Get("arrow-up-right", 16)</a>
     </div>
     @if (featured != null)
     {
@@ -22,12 +22,10 @@
     }
 </section>
 
-<section aria-labelledby="fresh-heading">
-    <div class="rh-head-row">
-        <h2 id="fresh-heading" class="rh-section-title">Fresh from the community</h2>
-        <p class="rh-count">@Model.Count recipes</p>
-    </div>
-    <partial name="_RecipeGrid" model="Model.Take(3)" />
+<partial name="_SearchForm" model="Model" />
+
+<section id="search-results" class="rh-results" aria-live="polite" aria-labelledby="results-heading">
+    <partial name="/Views/Search/_SearchResults.cshtml" model="Model" />
 </section>
 
 <section class="rh-strip" aria-label="Just added">
@@ -38,3 +36,7 @@
     </div>
     <a href="/recipe/index">See all recipes @Icons.Get("arrow-right", 16)</a>
 </section>
+
+@section Scripts {
+    <script src="~/js/search.js" asp-append-version="true"></script>
+}

@@ -59,6 +59,7 @@ builder.Services.AddScoped<IRecipeRepository, DbRecipeRepository>();
 builder.Services.AddScoped<IIngredientRepository, DbIngredientRepository>();
 builder.Services.AddScoped<ICategoryRepository, DbCategoryRepository>();
 builder.Services.AddScoped<IFavoriteRepository, DbFavoriteRepository>();
+builder.Services.AddScoped<IRecipeSearchService, DbRecipeSearchService>();
 
 builder.Services.AddControllersWithViews();
 
