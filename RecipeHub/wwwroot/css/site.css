@@ -414,3 +414,11 @@ select.rh-input { appearance: auto; }
     .rh-search-bar .rh-btn { padding: 0 14px; }
     .rh-filter-select { flex: 1; }
 }
+
+/* ---------- Accessibility extras ---------- */
+/* Turn off motion for people who ask for it in their system settings (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+/* Links inside paragraphs are underlined so they don't rely on color alone (WCAG 1.4.1). */
+.rh-lead a, .rh-form-foot a, .rh-help a, .rh-toast a { text-decoration: underline; }
