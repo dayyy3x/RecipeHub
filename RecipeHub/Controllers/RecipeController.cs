@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using RecipeHub.Helpers;
 using RecipeHub.Models;
 using RecipeHub.Services;
 using RecipeHub.ViewModels;
@@ -16,6 +17,7 @@ public class RecipeController : Controller
     private readonly IIngredientRepository _ingredientRepo;
     private readonly ICategoryRepository _categoryRepo;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IWebHostEnvironment _env;
 
     /// <summary>
     /// Creates the controller.
@@ -24,13 +26,15 @@ public class RecipeController : Controller
     /// <param name="ingredientRepo">Ingredient data access, for the form dropdowns.</param>
     /// <param name="categoryRepo">Category data access, for the form checkboxes.</param>
     /// <param name="userManager">Identity's user manager, used to find the logged-in user.</param>
+    /// <param name="env">The hosting environment, used to find the wwwroot folder for uploaded photos.</param>
     public RecipeController(IRecipeRepository recipeRepo, IIngredientRepository ingredientRepo,
-        ICategoryRepository categoryRepo, UserManager<ApplicationUser> userManager)
+        ICategoryRepository categoryRepo, UserManager<ApplicationUser> userManager, IWebHostEnvironment env)
     {
         _recipeRepo = recipeRepo;
         _ingredientRepo = ingredientRepo;
         _categoryRepo = categoryRepo;
         _userManager = userManager;
+        _env = env;
     }
 
     /// <summary>
@@ -88,10 +92,17 @@ public class RecipeController : Controller
     public async Task<IActionResult> Create(RecipeFormVM vm)
     {
         CheckRows(vm);
+        CheckPhoto(vm);
         if (!ModelState.IsValid)
         {
             await FillListsAsync(vm);
             return View(vm);
+        }
+
+        // An uploaded photo wins over a pasted link.
+        if (vm.Photo != null && vm.Photo.Length > 0)
+        {
+            vm.ImageUrl = await ImageUploadHelper.SaveAsync(vm.Photo, _env.WebRootPath);
         }
 
         var userId = _userManager.GetUserId(User)!;
@@ -151,11 +162,28 @@ public class RecipeController : Controller
         }
 
         CheckRows(vm);
+        CheckPhoto(vm);
         if (!ModelState.IsValid)
         {
             vm.RecipeId = id;
             await FillListsAsync(vm);
             return View(vm);
+        }
+
+        // Work out the photo: a new upload replaces the old one, "remove" clears it,
+        // otherwise whatever is in the link box is kept.
+        if (vm.Photo != null && vm.Photo.Length > 0)
+        {
+            vm.ImageUrl = await ImageUploadHelper.SaveAsync(vm.Photo, _env.WebRootPath);
+        }
+        else if (vm.RemovePhoto)
+        {
+            vm.ImageUrl = null;
+        }
+        if (existing.ImageUrl != vm.ImageUrl)
+        {
+            // The old file is no longer used by this recipe, so tidy it up.
+            ImageUploadHelper.DeleteIfUploaded(existing.ImageUrl, _env.WebRootPath);
         }
 
         await _recipeRepo.UpdateAsync(id, vm.ToRecipe(userId));
@@ -207,6 +235,7 @@ public class RecipeController : Controller
         }
 
         await _recipeRepo.DeleteAsync(id);
+        ImageUploadHelper.DeleteIfUploaded(recipe.ImageUrl, _env.WebRootPath);
         TempData["Message"] = "\"" + recipe.Title + "\" was deleted.";
         return RedirectToAction(nameof(Index));
     }
@@ -231,6 +260,19 @@ public class RecipeController : Controller
         if (vm.CategoryIds.Count == 0)
         {
             ModelState.AddModelError(nameof(vm.CategoryIds), "Pick at least one category.");
+        }
+    }
+
+    /// <summary>
+    /// Checks the optional uploaded photo's type, size and content.
+    /// </summary>
+    /// <param name="vm">The submitted form; an error is added to ModelState if the photo is no good.</param>
+    private void CheckPhoto(RecipeFormVM vm)
+    {
+        var error = ImageUploadHelper.Validate(vm.Photo);
+        if (error != null)
+        {
+            ModelState.AddModelError(nameof(vm.Photo), error);
         }
     }
 

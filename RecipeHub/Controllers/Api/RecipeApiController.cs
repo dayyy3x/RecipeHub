@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using RecipeHub.Helpers;
 using RecipeHub.Models;
 using RecipeHub.Services;
 using RecipeHub.ViewModels;
@@ -17,16 +18,19 @@ public class RecipeApiController : ControllerBase
 {
     private readonly IRecipeRepository _recipeRepo;
     private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IWebHostEnvironment _env;
 
     /// <summary>
     /// Creates the controller.
     /// </summary>
     /// <param name="recipeRepo">Recipe data access.</param>
     /// <param name="userManager">Identity's user manager, used to find the caller.</param>
-    public RecipeApiController(IRecipeRepository recipeRepo, UserManager<ApplicationUser> userManager)
+    /// <param name="env">The hosting environment, used to delete a recipe's uploaded photo.</param>
+    public RecipeApiController(IRecipeRepository recipeRepo, UserManager<ApplicationUser> userManager, IWebHostEnvironment env)
     {
         _recipeRepo = recipeRepo;
         _userManager = userManager;
+        _env = env;
     }
 
     /// <summary>
@@ -128,6 +132,7 @@ public class RecipeApiController : ControllerBase
             return Forbid();
         }
         await _recipeRepo.DeleteAsync(id);
+        ImageUploadHelper.DeleteIfUploaded(existing.ImageUrl, _env.WebRootPath);
         return NoContent();
     }
 

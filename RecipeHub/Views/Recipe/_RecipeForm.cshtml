@@ -4,8 +4,9 @@
     var isEdit = Model.RecipeId > 0;
 }
 
-@* Shared by Create and Edit. recipe-form.js adds and removes ingredient rows. *@
-<form method="post" class="rh-form-layout" id="recipe-form" novalidate>
+@* Shared by Create and Edit. recipe-form.js adds and removes ingredient rows and previews the photo.
+   multipart/form-data is needed so the browser can send the uploaded photo file. *@
+<form method="post" class="rh-form-layout" id="recipe-form" enctype="multipart/form-data" novalidate>
     <div class="rh-form-main">
         <div asp-validation-summary="ModelOnly" class="rh-alert rh-alert-error" role="alert"></div>
 
@@ -22,11 +23,36 @@
                 <textarea asp-for="Description" class="rh-input" rows="3" placeholder="Tell us what makes this recipe special…"></textarea>
                 <span asp-validation-for="Description" class="rh-error"></span>
             </div>
-            <div class="rh-field">
-                <label asp-for="ImageUrl" class="rh-label"></label>
-                <input asp-for="ImageUrl" class="rh-input" placeholder="https://example.com/your-dish.jpg" />
-                <span asp-validation-for="ImageUrl" class="rh-error"></span>
-            </div>
+            <fieldset class="rh-field" aria-describedby="photo-help">
+                <legend class="rh-label">Recipe photo (optional)</legend>
+                <p id="photo-help" class="rh-help" style="margin: 0 0 10px">Upload a JPG, PNG, WEBP or GIF up to 5 MB, or paste a link to a photo online.</p>
+
+                <div class="rh-field" style="margin-bottom: 12px">
+                    <label asp-for="Photo" class="rh-label rh-label-sm"></label>
+                    <input asp-for="Photo" type="file" class="rh-input" accept=".jpg,.jpeg,.png,.webp,.gif,image/*" />
+                    <span asp-validation-for="Photo" class="rh-error"></span>
+                    <p id="photo-status" class="rh-help" role="status" aria-live="polite"></p>
+                </div>
+
+                @* Shows the current photo (edit) or a preview of the chosen file (filled in by recipe-form.js). *@
+                <div id="photo-preview" @(string.IsNullOrWhiteSpace(Model.ImageUrl) ? "hidden" : "")>
+                    <img id="photo-preview-img" src="@Model.ImageUrl" alt="Photo preview"
+                         style="display: block; width: 260px; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 3px; border: 1px solid var(--rh-border, #39433d)" />
+                    <p id="photo-preview-label" class="rh-help">@(isEdit ? "Current photo" : "Photo preview")</p>
+                </div>
+                @if (isEdit && !string.IsNullOrWhiteSpace(Model.ImageUrl))
+                {
+                    <label class="rh-check" style="margin-top: 6px">
+                        <input asp-for="RemovePhoto" /> Remove the current photo
+                    </label>
+                }
+
+                <div class="rh-field" style="margin: 12px 0 0">
+                    <label asp-for="ImageUrl" class="rh-label rh-label-sm"></label>
+                    <input asp-for="ImageUrl" class="rh-input" placeholder="https://example.com/your-dish.jpg" />
+                    <span asp-validation-for="ImageUrl" class="rh-error"></span>
+                </div>
+            </fieldset>
             <div class="rh-row-3">
                 <div class="rh-field">
                     <label asp-for="PrepTime" class="rh-label"></label>
