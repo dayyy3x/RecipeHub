@@ -1,0 +1,13 @@
+@model Category
+@* The category name and description fields, shared by the quick add form, Create and Edit. *@
+
+<div class="rh-field">
+    <label asp-for="Name" class="rh-label">Category name</label>
+    <input asp-for="Name" class="rh-input" placeholder="e.g. Snacks" />
+    <span asp-validation-for="Name" class="rh-error"></span>
+</div>
+<div class="rh-field">
+    <label asp-for="Description" class="rh-label">Description (optional)</label>
+    <textarea asp-for="Description" class="rh-input" rows="2" placeholder="What belongs here?"></textarea>
+    <span asp-validation-for="Description" class="rh-error"></span>
+</div>

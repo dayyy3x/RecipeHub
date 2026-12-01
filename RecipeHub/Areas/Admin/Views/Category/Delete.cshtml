@@ -1,0 +1,32 @@
+@model Category
+@{
+    ViewData["Title"] = "Admin · Delete " + Model.Name;
+    var inUse = Model.RecipeCategories.Count > 0;
+}
+
+<section class="rh-confirm" aria-labelledby="delete-heading">
+    <div class="rh-confirm-box">
+        <p class="rh-eyebrow rh-text-danger">Delete category</p>
+        <h1 id="delete-heading" class="rh-page-title">Delete "@Model.Name"?</h1>
+        @if (inUse)
+        {
+            <p class="rh-alert rh-alert-error" role="alert">
+                @Model.RecipeCategories.Count recipe(s) are in this category, so it can't be deleted yet.
+                Move those recipes to another category first.
+            </p>
+            <div class="rh-confirm-actions">
+                <a href="/admin/category/index" class="rh-btn rh-btn-secondary">Back to categories</a>
+            </div>
+        }
+        else
+        {
+            <p class="rh-lead">No recipes are in it. It will disappear from the recipe form's category list.</p>
+            <div class="rh-confirm-actions">
+                <form asp-action="Delete" asp-route-id="@Model.CategoryId" method="post">
+                    <button type="submit" class="rh-btn rh-btn-danger">@Icons.Get("trash") Yes, delete it</button>
+                </form>
+                <a href="/admin/category/index" class="rh-btn rh-btn-secondary">No, keep it</a>
+            </div>
+        }
+    </div>
+</section>

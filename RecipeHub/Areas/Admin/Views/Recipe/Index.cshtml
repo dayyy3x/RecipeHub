@@ -1,0 +1,42 @@
+@model ICollection<Recipe>
+@{
+    ViewData["Title"] = "Admin · Recipes";
+}
+
+<partial name="_AdminHead" model='"recipes"' />
+
+<div class="rh-table-wrap" tabindex="0" aria-label="All recipes">
+    <table class="rh-table">
+        <caption class="visually-hidden">Every recipe with its author, categories and date</caption>
+        <thead>
+            <tr><th scope="col">Recipe</th><th scope="col">Author</th><th scope="col">Categories</th><th scope="col">Shared</th><th scope="col">Actions</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <th scope="row">
+                        <div class="rh-table-recipe">
+                            @if (!string.IsNullOrWhiteSpace(r.ImageUrl))
+                            {
+                                <img src="@r.ImageUrl" alt="" />
+                            }
+                            else
+                            {
+                                <span class="rh-table-noimage">@Icons.Get("pot", 18)</span>
+                            }
+                            <a href="/recipe/details/@r.RecipeId">@r.Title</a>
+                        </div>
+                    </th>
+                    <td>@r.User?.DisplayName</td>
+                    <td class="rh-muted">@string.Join(", ", r.RecipeCategories.Select(rc => rc.Category?.Name))</td>
+                    <td class="rh-muted">@r.CreatedDate.ToString("MMM d, yyyy")</td>
+                    <td class="rh-table-actions">
+                        <a href="/recipe/details/@r.RecipeId">View<span class="visually-hidden"> @r.Title</span></a>
+                        <a href="/admin/recipe/delete/@r.RecipeId" class="rh-text-danger">Delete<span class="visually-hidden"> @r.Title</span></a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

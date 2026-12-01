@@ -1,0 +1,29 @@
+@model string
+@* Admin page heading and section tabs. The model is the active tab: "recipes", "ingredients" or "categories". *@
+@{
+    var titles = new Dictionary<string, (string Title, string Lead)>
+    {
+        ["recipes"] = ("Every recipe, one place.", "Review what the community shares and remove anything that doesn't belong."),
+        ["ingredients"] = ("The building blocks.", "Manage the ingredients our community cooks with."),
+        ["categories"] = ("Sort the shelves.", "Manage the categories recipes are filed under.")
+    };
+    var (title, lead) = titles[Model];
+    string Tab(string key) => key == Model ? "rh-tab is-active" : "rh-tab";
+}
+
+<partial name="_StatusMessage" />
+
+<section class="rh-page-head rh-admin-head">
+    <div>
+        <p class="rh-eyebrow">RecipeHub / Admin workspace</p>
+        <h1 class="rh-page-title">@title</h1>
+        <p class="rh-lead">@lead</p>
+    </div>
+    <span class="rh-admin-badge">Admin access</span>
+</section>
+
+<nav class="rh-tabs" aria-label="Admin sections">
+    <a href="/admin/recipe/index" class="@Tab("recipes")" aria-current="@(Model == "recipes" ? "page" : null)">Recipes</a>
+    <a href="/admin/ingredient/index" class="@Tab("ingredients")" aria-current="@(Model == "ingredients" ? "page" : null)">Ingredients</a>
+    <a href="/admin/category/index" class="@Tab("categories")" aria-current="@(Model == "categories" ? "page" : null)">Categories</a>
+</nav>

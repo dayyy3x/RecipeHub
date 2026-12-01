@@ -1,0 +1,18 @@
+@model Recipe
+@{
+    ViewData["Title"] = "Admin · Remove " + Model.Title;
+}
+
+<section class="rh-confirm" aria-labelledby="delete-heading">
+    <div class="rh-confirm-box">
+        <p class="rh-eyebrow rh-text-danger">Remove a recipe</p>
+        <h1 id="delete-heading" class="rh-page-title">Remove "@Model.Title"?</h1>
+        <p class="rh-lead">Shared by @Model.User?.DisplayName. The recipe, its ingredient list and everyone's saved copies will be deleted. This can't be undone.</p>
+        <div class="rh-confirm-actions">
+            <form asp-action="Delete" asp-route-id="@Model.RecipeId" method="post">
+                <button type="submit" class="rh-btn rh-btn-danger">@Icons.Get("trash") Yes, remove it</button>
+            </form>
+            <a href="/admin/recipe/index" class="rh-btn rh-btn-secondary">No, keep it</a>
+        </div>
+    </div>
+</section>

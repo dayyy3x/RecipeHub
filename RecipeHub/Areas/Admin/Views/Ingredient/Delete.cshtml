@@ -1,0 +1,32 @@
+@model Ingredient
+@{
+    ViewData["Title"] = "Admin · Delete " + Model.Name;
+    var inUse = Model.RecipeIngredients.Count > 0;
+}
+
+<section class="rh-confirm" aria-labelledby="delete-heading">
+    <div class="rh-confirm-box">
+        <p class="rh-eyebrow rh-text-danger">Delete ingredient</p>
+        <h1 id="delete-heading" class="rh-page-title">Delete "@Model.Name"?</h1>
+        @if (inUse)
+        {
+            <p class="rh-alert rh-alert-error" role="alert">
+                This ingredient is used by @Model.RecipeIngredients.Count recipe(s), so it can't be deleted yet.
+                Remove it from those recipes first.
+            </p>
+            <div class="rh-confirm-actions">
+                <a href="/admin/ingredient/index" class="rh-btn rh-btn-secondary">Back to ingredients</a>
+            </div>
+        }
+        else
+        {
+            <p class="rh-lead">No recipes use it. It will disappear from the recipe form's ingredient list.</p>
+            <div class="rh-confirm-actions">
+                <form asp-action="Delete" asp-route-id="@Model.IngredientId" method="post">
+                    <button type="submit" class="rh-btn rh-btn-danger">@Icons.Get("trash") Yes, delete it</button>
+                </form>
+                <a href="/admin/ingredient/index" class="rh-btn rh-btn-secondary">No, keep it</a>
+            </div>
+        }
+    </div>
+</section>

@@ -1,0 +1,19 @@
+@model Ingredient
+@{
+    ViewData["Title"] = "Admin · " + Model.Name;
+}
+
+<partial name="_AdminHead" model='"ingredients"' />
+
+<section class="rh-admin-form">
+    <h2 class="rh-section-title">@Model.Name</h2>
+    <dl class="rh-stats rh-stats-plain">
+        <div><dt>Default unit</dt><dd>@Model.Unit</dd></div>
+        <div><dt>Used in</dt><dd>@Model.RecipeIngredients.Count recipes</dd></div>
+    </dl>
+    <div class="rh-confirm-actions">
+        <a href="/admin/ingredient/edit/@Model.IngredientId" class="rh-btn rh-btn-secondary">@Icons.Get("pencil") Edit</a>
+        <a href="/admin/ingredient/delete/@Model.IngredientId" class="rh-btn rh-btn-danger">@Icons.Get("trash") Delete</a>
+        <a href="/admin/ingredient/index" class="rh-text-link">Back to ingredients</a>
+    </div>
+</section>

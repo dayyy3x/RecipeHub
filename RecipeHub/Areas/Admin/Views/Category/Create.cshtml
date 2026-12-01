@@ -1,0 +1,22 @@
+@model Category
+@{
+    ViewData["Title"] = "Admin · Add category";
+}
+
+<partial name="_AdminHead" model='"categories"' />
+
+<section class="rh-admin-form" aria-labelledby="create-heading">
+    <h2 id="create-heading" class="rh-section-title">Add category</h2>
+    <form asp-action="Create" method="post" novalidate>
+        <div asp-validation-summary="ModelOnly" class="rh-alert rh-alert-error"></div>
+        <partial name="_CategoryFields" model="Model" />
+        <div class="rh-confirm-actions">
+            <button type="submit" class="rh-btn rh-btn-primary">@Icons.Get("plus") Add category</button>
+            <a href="/admin/category/index" class="rh-btn rh-btn-secondary">Cancel</a>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

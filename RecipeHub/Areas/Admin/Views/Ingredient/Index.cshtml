@@ -1,0 +1,43 @@
+@model ICollection<Ingredient>
+@{
+    ViewData["Title"] = "Admin · Ingredients";
+}
+
+<partial name="_AdminHead" model='"ingredients"' />
+
+<p class="rh-alert">Items used by a recipe can't be deleted. Their recipe links need to be removed first.</p>
+
+<div class="rh-admin-layout">
+    <div class="rh-table-wrap" tabindex="0" aria-label="Ingredient list">
+        <table class="rh-table">
+            <caption class="visually-hidden">Ingredients, their default units and how many recipes use them</caption>
+            <thead>
+                <tr><th scope="col">Ingredient</th><th scope="col">Default unit</th><th scope="col">Used in</th><th scope="col">Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var ing in Model)
+                {
+                    <tr>
+                        <th scope="row"><a href="/admin/ingredient/details/@ing.IngredientId">@ing.Name</a></th>
+                        <td>@ing.Unit</td>
+                        <td><span class="rh-pill">@ing.RecipeIngredients.Count recipes</span></td>
+                        <td class="rh-table-actions">
+                            <a href="/admin/ingredient/edit/@ing.IngredientId">Edit<span class="visually-hidden"> @ing.Name</span></a>
+                            <a href="/admin/ingredient/delete/@ing.IngredientId" class="rh-text-danger">Delete<span class="visually-hidden"> @ing.Name</span></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <aside class="rh-admin-side" aria-labelledby="add-heading">
+        <h2 id="add-heading">Add ingredient</h2>
+        <form action="/admin/ingredient/create" method="post">
+            @Html.AntiForgeryToken()
+            <partial name="_IngredientFields" model="new Ingredient { Unit = string.Empty }" />
+            <button type="submit" class="rh-btn rh-btn-primary rh-btn-block">@Icons.Get("plus") Add ingredient</button>
+        </form>
+        <p class="rh-help">Names must be unique. Once added, this ingredient is available on recipe forms.</p>
+    </aside>
+</div>

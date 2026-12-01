@@ -1,0 +1,25 @@
+@model Ingredient
+@* The ingredient name and unit fields, shared by the quick add form, Create and Edit. *@
+@{
+    var units = new[] { "g", "kg", "ml", "l", "cup", "cups", "tbsp", "tsp", "whole", "cloves", "slices", "pinch" };
+}
+
+<div class="rh-field">
+    <label asp-for="Name" class="rh-label">Ingredient name</label>
+    <input asp-for="Name" class="rh-input" placeholder="e.g. Lemon zest" />
+    <span asp-validation-for="Name" class="rh-error"></span>
+</div>
+<div class="rh-field">
+    <label asp-for="Unit" class="rh-label"></label>
+    <select asp-for="Unit" class="rh-input">
+        @foreach (var unit in units)
+        {
+            <option value="@unit" selected="@(unit == Model.Unit)">@unit</option>
+        }
+        @if (!string.IsNullOrEmpty(Model.Unit) && !units.Contains(Model.Unit))
+        {
+            <option value="@Model.Unit" selected>@Model.Unit</option>
+        }
+    </select>
+    <span asp-validation-for="Unit" class="rh-error"></span>
+</div>

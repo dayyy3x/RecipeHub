@@ -1,0 +1,43 @@
+@model ICollection<Category>
+@{
+    ViewData["Title"] = "Admin · Categories";
+}
+
+<partial name="_AdminHead" model='"categories"' />
+
+<p class="rh-alert">Categories with recipes in them can't be deleted. Move those recipes to another category first.</p>
+
+<div class="rh-admin-layout">
+    <div class="rh-table-wrap" tabindex="0" aria-label="Category list">
+        <table class="rh-table">
+            <caption class="visually-hidden">Categories, their descriptions and how many recipes are in each</caption>
+            <thead>
+                <tr><th scope="col">Category</th><th scope="col">Description</th><th scope="col">Recipes</th><th scope="col">Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var cat in Model)
+                {
+                    <tr>
+                        <th scope="row"><a href="/admin/category/details/@cat.CategoryId">@cat.Name</a></th>
+                        <td class="rh-muted">@cat.Description</td>
+                        <td><span class="rh-pill">@cat.RecipeCategories.Count recipes</span></td>
+                        <td class="rh-table-actions">
+                            <a href="/admin/category/edit/@cat.CategoryId">Edit<span class="visually-hidden"> @cat.Name</span></a>
+                            <a href="/admin/category/delete/@cat.CategoryId" class="rh-text-danger">Delete<span class="visually-hidden"> @cat.Name</span></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <aside class="rh-admin-side" aria-labelledby="add-heading">
+        <h2 id="add-heading">Add category</h2>
+        <form action="/admin/category/create" method="post">
+            @Html.AntiForgeryToken()
+            <partial name="_CategoryFields" model="new Category()" />
+            <button type="submit" class="rh-btn rh-btn-primary rh-btn-block">@Icons.Get("plus") Add category</button>
+        </form>
+        <p class="rh-help">Names must be unique. New categories appear on the recipe form right away.</p>
+    </aside>
+</div>

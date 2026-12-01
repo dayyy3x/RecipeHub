@@ -1,0 +1,19 @@
+@model Category
+@{
+    ViewData["Title"] = "Admin · " + Model.Name;
+}
+
+<partial name="_AdminHead" model='"categories"' />
+
+<section class="rh-admin-form">
+    <h2 class="rh-section-title">@Model.Name</h2>
+    <p class="rh-lead">@(Model.Description ?? "No description yet.")</p>
+    <dl class="rh-stats rh-stats-plain">
+        <div><dt>Recipes</dt><dd>@Model.RecipeCategories.Count</dd></div>
+    </dl>
+    <div class="rh-confirm-actions">
+        <a href="/admin/category/edit/@Model.CategoryId" class="rh-btn rh-btn-secondary">@Icons.Get("pencil") Edit</a>
+        <a href="/admin/category/delete/@Model.CategoryId" class="rh-btn rh-btn-danger">@Icons.Get("trash") Delete</a>
+        <a href="/admin/category/index" class="rh-text-link">Back to categories</a>
+    </div>
+</section>

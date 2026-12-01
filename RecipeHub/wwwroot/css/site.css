@@ -347,3 +347,29 @@ select.rh-input { appearance: auto; }
     .rh-stats { grid-template-columns: 1fr 1fr; gap: 12px; }
     .rh-footer { flex-direction: column; }
 }
+
+/* ---------- Admin workspace ---------- */
+.rh-admin-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 10px; }
+.rh-admin-badge { background: var(--rh-soft); color: var(--rh-primary); border: 1px solid var(--rh-border); border-radius: var(--rh-radius); padding: 5px 10px; font-size: 0.78rem; white-space: nowrap; }
+.rh-admin-layout { display: grid; grid-template-columns: 1fr 250px; gap: 22px; align-items: start; }
+.rh-admin-side { background: var(--rh-soft); border: 1px solid var(--rh-border); border-radius: var(--rh-radius); padding: 24px; }
+.rh-admin-side h2 { font-size: 1.7rem; margin: 0 0 18px; }
+.rh-admin-form { max-width: 560px; }
+.rh-table-wrap { overflow-x: auto; background: var(--rh-surface); border: 1px solid var(--rh-border); border-radius: var(--rh-radius); }
+.rh-table { width: 100%; border-collapse: collapse; color: var(--rh-text); font-size: 0.88rem; }
+.rh-table th, .rh-table td { padding: 15px 16px; border-bottom: 1px solid var(--rh-border); text-align: left; vertical-align: middle; }
+.rh-table thead th { color: var(--rh-muted); text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.68rem; font-weight: 400; background: var(--rh-background); }
+.rh-table tbody th { font-weight: 400; }
+.rh-table tbody th a { color: var(--rh-text); }
+.rh-table tbody tr:last-child th, .rh-table tbody tr:last-child td { border-bottom: 0; }
+.rh-table-actions { white-space: nowrap; }
+.rh-table-actions a + a { margin-left: 14px; }
+.rh-table-recipe { display: flex; align-items: center; gap: 12px; }
+.rh-table-recipe img, .rh-table-noimage { width: 56px; height: 38px; object-fit: cover; border-radius: var(--rh-radius); flex-shrink: 0; }
+.rh-table-noimage { display: inline-flex; align-items: center; justify-content: center; background: var(--rh-soft); color: var(--rh-primary); }
+.rh-pill { display: inline-block; background: var(--rh-soft); color: var(--rh-primary); border-radius: var(--rh-radius); padding: 3px 8px; font-size: 0.74rem; }
+.rh-stats-plain { padding-left: 0; grid-template-columns: repeat(2, 160px); margin-bottom: 24px; }
+@media (max-width: 760px) {
+    .rh-admin-layout { grid-template-columns: 1fr; }
+    .rh-admin-head { flex-direction: column; align-items: flex-start; }
+}
